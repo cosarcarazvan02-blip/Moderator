@@ -8,12 +8,14 @@ public class Moderator
 public ModerationResult Moderate ( string text )
     {
         int total = 0;
+        string cenzurat = text;
 
         foreach(string cuvant in Testare)
         {
             string pattern = @"\b" + Regex.Escape(cuvant) + @"\b";
             int cate = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;  
             total += cate;
+            cenzurat = Regex.Replace(cenzurat, pattern, m => new string('*', m.Length), RegexOptions.IgnoreCase);
         }
 
         Verdict verdict;
@@ -32,6 +34,6 @@ public ModerationResult Moderate ( string text )
         return new ModerationResult(text,
         verdict,
         new List <string>(),
-        text);
+        cenzurat);
     }
 }
