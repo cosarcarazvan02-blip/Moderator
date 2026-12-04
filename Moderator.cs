@@ -1,10 +1,36 @@
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 namespace ModeratorApp;
 public class Moderator
 {
+
+    private List <string> Testare = new List<string> {"test", "proiect", "ADN"};
 public ModerationResult Moderate ( string text )
     {
-        return new ModerationResult("text",
-        Verdict.Permis,
+        int total = 0;
+
+        foreach(string cuvant in Testare)
+        {
+            string pattern = @"\b" + Regex.Escape(cuvant) + @"\b";
+            int cate = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;  
+            total += cate;
+        }
+
+        Verdict verdict;
+        if(total == 0)
+        {
+            verdict = Verdict.Permis;
+        }else if(total <= 2)
+        {
+            verdict = Verdict.Cenzurat;
+        }
+        else
+        {
+            verdict = Verdict.Blocat;
+        }
+
+        return new ModerationResult(text,
+        verdict,
         new List <string>(),
         text);
     }
