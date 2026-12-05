@@ -8,6 +8,7 @@ public class Moderator
 {
 
     private List<string> Testare = new List<string> { "test", "proiect", "ADN" };
+    public event Action<ModerationResult>? MessageModerated;
     public ModerationResult Moderate(string text)
     {
         int total = 0;
@@ -38,10 +39,9 @@ public class Moderator
             verdict = Verdict.Blocat;
         }
 
-        return new ModerationResult(text,
-        verdict,
-        gasite,
-        cenzurat);
+        ModerationResult rezultat = new ModerationResult(text, verdict, gasite, cenzurat);
+        MessageModerated?.Invoke(rezultat);
+        return rezultat;
     }
 
     public List<string> SortedWords()
