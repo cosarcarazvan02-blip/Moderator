@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 namespace ModeratorApp;
 public class Moderator
@@ -35,5 +37,23 @@ public ModerationResult Moderate ( string text )
         verdict,
         new List <string>(),
         cenzurat);
+    }
+
+    public List<string> SortedWords()
+    {
+        return Testare.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public bool AddWords(string cuvant)
+    {
+        if(Testare.Contains(cuvant, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        else
+        {
+            Testare.Add(cuvant);
+            return true;
+        }
     }
 }
