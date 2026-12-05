@@ -3,28 +3,33 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 namespace ModeratorApp;
+
 public class Moderator
 {
 
-    private List <string> Testare = new List<string> {"test", "proiect", "ADN"};
-public ModerationResult Moderate ( string text )
+    private List<string> Testare = new List<string> { "test", "proiect", "ADN" };
+    public ModerationResult Moderate(string text)
     {
         int total = 0;
         string cenzurat = text;
+        List<string> gasite = new List<string>();
 
-        foreach(string cuvant in Testare)
+        foreach (string cuvant in Testare)
         {
             string pattern = @"\b" + Regex.Escape(cuvant) + @"\b";
-            int cate = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;  
+            int cate = Regex.Matches(text, pattern, RegexOptions.IgnoreCase).Count;
             total += cate;
+            for (int i = 0; i < cate; i++)
+                gasite.Add(cuvant);
             cenzurat = Regex.Replace(cenzurat, pattern, m => new string('*', m.Length), RegexOptions.IgnoreCase);
         }
 
         Verdict verdict;
-        if(total == 0)
+        if (total == 0)
         {
             verdict = Verdict.Permis;
-        }else if(total <= 2)
+        }
+        else if (total <= 2)
         {
             verdict = Verdict.Cenzurat;
         }
@@ -35,7 +40,7 @@ public ModerationResult Moderate ( string text )
 
         return new ModerationResult(text,
         verdict,
-        new List <string>(),
+        gasite,
         cenzurat);
     }
 
@@ -46,7 +51,7 @@ public ModerationResult Moderate ( string text )
 
     public bool AddWords(string cuvant)
     {
-        if(Testare.Contains(cuvant, StringComparer.OrdinalIgnoreCase))
+        if (Testare.Contains(cuvant, StringComparer.OrdinalIgnoreCase))
         {
             return false;
         }
@@ -59,7 +64,7 @@ public ModerationResult Moderate ( string text )
 
     public bool RemoveWords(string cuvant)
     {
-        if(Testare.RemoveAll(x => string.Equals(x, cuvant, StringComparison.OrdinalIgnoreCase)) > 0)
+        if (Testare.RemoveAll(x => string.Equals(x, cuvant, StringComparison.OrdinalIgnoreCase)) > 0)
         {
             return true;
         }
