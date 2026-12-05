@@ -56,4 +56,16 @@ public ModerationResult Moderate ( string text )
             return true;
         }
     }
+
+    public bool RemoveWords(string cuvant)
+    {
+        if(Testare.RemoveAll(x => string.Equals(x, cuvant, StringComparison.OrdinalIgnoreCase)) > 0)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
 }
