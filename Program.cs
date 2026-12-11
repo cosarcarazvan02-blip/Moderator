@@ -21,12 +21,32 @@ class Program
             Console.WriteLine("0. Iesire");
             Console.WriteLine("Alege:");
 
-            int option = int.Parse(Console.ReadLine() ?? "0");
+            string? text = Console.ReadLine();
+            int option;
+
+            while (!int.TryParse(text, out option) || option < 0 || option > 4)
+            {
+                Console.WriteLine("Try again!");
+                Console.Write("Alege: ");
+                text = Console.ReadLine();
+            }
             switch (option)
             {
                 case 1:
-                    Console.Write("Introduceti mesajul:");
-                    string? mesaj = Console.ReadLine();
+                    Console.Write("Introduceti mesajul: ");
+                    string mesaj = (Console.ReadLine() ?? "").Trim();
+
+                    while (mesaj.Length == 0 || mesaj.Length > 500)
+                    {
+                        if (mesaj.Length == 0)
+                            Console.WriteLine("Mesajul nu poate fi gol!");
+                        else
+                            Console.WriteLine("Mesajul poate avea maxim 500 de caractere!");
+
+                        Console.Write("Introduceti mesajul: ");
+                        mesaj = (Console.ReadLine() ?? "").Trim();
+                    }
+
                     m.Moderate(mesaj);
                     break;
 
@@ -41,7 +61,16 @@ class Program
                         Console.WriteLine("3. Stergere");
                         Console.WriteLine("0. Inapoi");
                         Console.Write("Alege: ");
-                        int sub = int.Parse(Console.ReadLine() ?? "0");
+
+                        string? subText = Console.ReadLine();
+                        int sub;
+
+                        while (!int.TryParse(subText, out sub) || sub < 0 || sub > 3)
+                        {
+                            Console.WriteLine("Try again!");
+                            Console.Write("Alege: ");
+                            subText = Console.ReadLine();
+                        }
 
                         switch (sub)
                         {
@@ -51,7 +80,18 @@ class Program
 
                             case 2:
                                 Console.Write("Cuvant nou: ");
-                                string nou = Console.ReadLine() ?? "";
+                                string nou = (Console.ReadLine() ?? "").Trim();
+
+                                while (nou.Length == 0 || nou.Length > 64)
+                                {
+                                    if (nou.Length == 0)
+                                        Console.WriteLine("Cuvantul nu poate fi gol!");
+                                    else
+                                        Console.WriteLine("Cuvantul poate avea maxim 64 de caractere!");
+
+                                    Console.Write("Cuvant nou: ");
+                                    nou = (Console.ReadLine() ?? "").Trim();
+                                }
                                 if (m.AddWords(nou))
                                     Console.WriteLine("Adaugat.");
                                 else
@@ -60,9 +100,9 @@ class Program
 
                             case 3:
                                 Console.Write("Cuvant de sters: ");
-                                string deSters = Console.ReadLine() ?? "";
+                                string deSters = (Console.ReadLine() ?? "").Trim();
                                 Console.Write("Sigur stergi? (d/n): ");
-                                string raspuns = Console.ReadLine() ?? "";
+                                string raspuns = (Console.ReadLine() ?? "").Trim().ToLower();
 
                                 if (raspuns == "d")
                                 {
