@@ -5,6 +5,9 @@ class Program
     public static void Main(string[] args)
     {
         Moderator m = new Moderator();
+        ModerationStats stats = new ModerationStats();
+        m.MessageModerated += stats.OnMessageModerated;
+        m.MessageModerated += Culoare;
 
         int run = 1;
         while (run > 0)
@@ -24,15 +27,7 @@ class Program
                 case 1:
                     Console.Write("Introduceti mesajul:");
                     string? mesaj = Console.ReadLine();
-
-                    ModerationResult m2 = m.Moderate(mesaj);
-                    Console.WriteLine("Verdictul este:" + m2.Verdict);
-                    Console.WriteLine("Cuvinte gasite:");
-                    foreach (var grup in m2.Found.GroupBy(x => x, StringComparer.OrdinalIgnoreCase))
-                    {
-                        Console.WriteLine("  " + grup.Key + ": " + grup.Count());
-                    }
-                    Console.WriteLine("Textul cenzurat:" + m2.CensoredText);
+                    m.Moderate(mesaj);
                     break;
 
                 case 2:
@@ -94,7 +89,16 @@ class Program
                     break;
 
                 case 4:
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Permise: " + stats.Permis);
 
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine("Cenzurat: " + stats.Cenzurat);
+
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Blocat: " + stats.Blocat);
+
+                    Console.ResetColor();
                     break;
 
                 case 0:
@@ -107,6 +111,30 @@ class Program
             }
 
         }
+    }
+
+    static void Culoare(ModerationResult r)
+    {
+        if (r.Verdict == Verdict.Permis)
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+        }
+        else if (r.Verdict == Verdict.Cenzurat)
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+        }
+
+        Console.WriteLine("Verdictul este:" + r.Verdict);
+        Console.WriteLine("Cuvinte gasite:");
+        foreach (var grup in r.Found.GroupBy(x => x, StringComparer.OrdinalIgnoreCase))
+            Console.WriteLine("  " + grup.Key + ": " + grup.Count());
+        Console.WriteLine("Textul cenzurat:" + r.CensoredText);
+
+        Console.ResetColor();
     }
 }
 
