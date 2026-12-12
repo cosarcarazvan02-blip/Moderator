@@ -2,9 +2,24 @@
 
 class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         Moderator m = new Moderator();
+        var repo = KeywordRepository.Instance;
+        await repo.InitializeAsync();
+
+        List<string> cuvinte = await repo.GetAllAsync();
+
+        if (cuvinte.Count == 0)
+        {
+            await repo.AddAsync("test");
+            await repo.AddAsync("proiect");
+            await repo.AddAsync("ADN");
+            cuvinte = await repo.GetAllAsync();
+        }
+
+        m.LoadWords(cuvinte);
+
         ModerationStats stats = new ModerationStats();
         m.MessageModerated += stats.OnMessageModerated;
         m.MessageModerated += Culoare;
@@ -26,7 +41,7 @@ class Program
 
             while (!int.TryParse(text, out option) || option < 0 || option > 4)
             {
-                Console.WriteLine("Try again!");
+                Console.WriteLine("Optiune invalida! Alege un numar intre 0 si 4.");
                 Console.Write("Alege: ");
                 text = Console.ReadLine();
             }
@@ -67,7 +82,7 @@ class Program
 
                         while (!int.TryParse(subText, out sub) || sub < 0 || sub > 3)
                         {
-                            Console.WriteLine("Try again!");
+                            Console.WriteLine("Optiune invalida! Alege un numar intre 0 si 3.");
                             Console.Write("Alege: ");
                             subText = Console.ReadLine();
                         }
@@ -92,10 +107,14 @@ class Program
                                     Console.Write("Cuvant nou: ");
                                     nou = (Console.ReadLine() ?? "").Trim();
                                 }
-                                if (m.AddWords(nou))
+
+                                if (await repo.AddAsync(nou))
+                                {
+                                    m.AddWords(nou);
                                     Console.WriteLine("Adaugat.");
+                                }
                                 else
-                                    Console.WriteLine("Exista deja.");
+                                    Console.WriteLine("Cuvantul exista deja in lista!");
                                 break;
 
                             case 3:
@@ -106,8 +125,11 @@ class Program
 
                                 if (raspuns == "d")
                                 {
-                                    if (m.RemoveWords(deSters))
+                                    if (await repo.DeleteAsync(deSters))
+                                    {
+                                        m.RemoveWords(deSters);
                                         Console.WriteLine("Sters.");
+                                    }
                                     else
                                         Console.WriteLine("Cuvantul nu exista.");
                                 }

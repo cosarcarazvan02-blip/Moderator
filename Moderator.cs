@@ -1,14 +1,17 @@
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 namespace ModeratorApp;
 
 public class Moderator
 {
 
-    private List<string> Testare = new List<string> { "test", "proiect", "ADN" };
+    private List<string> Testare = new List<string>();
     public event Action<ModerationResult>? MessageModerated;
+
+    public void LoadWords(List<string> cuvinte)
+    {
+        Testare.Clear();
+        Testare.AddRange(cuvinte);
+    }
     public ModerationResult Moderate(string text)
     {
         int total = 0;
