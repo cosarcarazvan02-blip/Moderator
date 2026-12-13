@@ -7,6 +7,8 @@ class Program
         Moderator m = new Moderator();
         var repo = KeywordRepository.Instance;
         await repo.InitializeAsync();
+        var logRepo = ModerationLogRepository.Instance;
+        await logRepo.InitializeAsync();
 
         List<string> cuvinte = await repo.GetAllAsync();
 
@@ -62,7 +64,8 @@ class Program
                         mesaj = (Console.ReadLine() ?? "").Trim();
                     }
 
-                    m.Moderate(mesaj);
+                    ModerationResult rezultat = m.Moderate(mesaj);
+                    await logRepo.LogAsync(rezultat);
                     break;
 
                 case 2:
@@ -161,6 +164,11 @@ class Program
                     Console.WriteLine("Blocat: " + stats.Blocat);
 
                     Console.ResetColor();
+
+                    Console.WriteLine("Ultimele moderari:");
+                    foreach (var e in await logRepo.GetRecentAsync(5))
+                        Console.WriteLine($"  {e.CreatedAt:dd.MM HH:mm} [{e.Verdict}] {e.Text}");
+
                     break;
 
                 case 0:
